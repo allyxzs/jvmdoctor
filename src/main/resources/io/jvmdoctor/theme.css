@@ -1,0 +1,54 @@
+.root { -fx-font-family: "DejaVu Sans", "Arial"; -fx-font-size: 12px; -fx-background-color: #0c1422; -fx-base: #152238; -fx-control-inner-background: #111d30; -fx-accent: #4de0be; -fx-focus-color: #4de0be; -fx-faint-focus-color: transparent; -fx-text-fill: #e5edf7; }
+.label { -fx-text-fill: #dce6f4; }
+.sidebar { -fx-background-color: #101d2e; -fx-border-color: #26344a; -fx-border-width: 0 1 0 0; }
+.logo { -fx-font-size: 37px; -fx-font-weight: bold; -fx-text-fill: #f1f7ff; -fx-line-spacing: -6; }
+.eyebrow { -fx-font-size: 10px; -fx-text-fill: #9bafc7; -fx-font-weight: bold; }
+.title { -fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #f0f5ff; }
+.section-title { -fx-font-size: 16px; -fx-font-weight: bold; }
+.nav-active { -fx-text-fill: #55dfc0; -fx-font-weight: bold; -fx-padding: 12 0; }
+.sidebar-tech { -fx-text-fill: #a0b1c8; -fx-padding: 20 0; }
+.sidebar-note { -fx-text-fill: #a4b3c8; -fx-font-size: 11px; -fx-line-spacing: 5; }
+.session { -fx-text-fill: #55dfc0; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 0 12 0; }
+.button { -fx-background-color: #253952; -fx-text-fill: #e5edf7; -fx-background-radius: 7; -fx-padding: 10 15; -fx-font-weight: bold; -fx-cursor: hand; }
+.button:hover { -fx-background-color: #36506d; }
+.button:focused { -fx-border-color: #55dfc0; -fx-border-radius: 7; }
+.button:disabled { -fx-opacity: .45; }
+.combo-box { -fx-background-color: #17263b; -fx-background-radius: 6; }
+.text-field { -fx-background-color: #17263b; -fx-text-fill: #e5edf7; -fx-padding: 10; }
+.connection-bar { -fx-padding: 4 0 0 0; }
+.card { -fx-background-color: #15243a; -fx-background-radius: 10; -fx-border-color: #2a3c55; -fx-border-radius: 10; -fx-padding: 18; }
+.metric { -fx-font-size: 29px; -fx-text-fill: #55dfc0; -fx-font-weight: bold; }
+.metric-detail { -fx-font-size: 10px; -fx-text-fill: #a4b4ca; }
+.panel { -fx-background-color: #111f32; -fx-background-radius: 10; -fx-padding: 18 16 2 16; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #0c1422; }
+.tab { -fx-background-color: #0c1422; -fx-padding: 10 17; -fx-background-radius: 5 5 0 0; }
+.tab:selected { -fx-background-color: #1c3347; -fx-border-color: #55dfc0; -fx-border-width: 0 0 2 0; }
+.tab-label { -fx-text-fill: #b5c4d7; -fx-font-weight: bold; }
+.tab:selected .tab-label { -fx-text-fill: #55dfc0; }
+.chart { -fx-padding: 8 0 0 0; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: #26354a; }
+.chart-vertical-zero-line, .chart-horizontal-zero-line { -fx-stroke: #35465c; }
+.chart-series-line { -fx-stroke-width: 2.5; }
+.default-color0.chart-series-line { -fx-stroke: #55dfc0; }
+.default-color1.chart-series-line { -fx-stroke: #839df3; -fx-stroke-dash-array: 7 5; }
+.default-color0.chart-line-symbol { -fx-background-color: #55dfc0; }
+.default-color1.chart-line-symbol { -fx-background-color: #839df3; }
+.chart-legend { -fx-background-color: transparent; }
+.axis { -fx-tick-label-fill: #9aafc8; }
+.axis-label { -fx-text-fill: #9aafc8; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.finding { -fx-background-color: #1c2a3d; -fx-background-radius: 8; -fx-border-color: #e9b46f; -fx-border-width: 0 0 0 3; -fx-padding: 13 16; }
+.finding-title { -fx-font-weight: bold; -fx-text-fill: #f1c58b; }
+.finding-body { -fx-text-fill: #c0cde0; -fx-font-size: 12px; }
+.text-area { -fx-font-family: "DejaVu Sans Mono", monospace; -fx-font-size: 12px; -fx-text-fill: #c9d8ec; }
+.text-area .content { -fx-background-color: #111f32; -fx-padding: 16; }
+.table-view { -fx-background-color: #111f32; -fx-border-color: #26374d; }
+.table-view .column-header, .table-view .filler { -fx-background-color: #20324a; -fx-size: 40; }
+.table-row-cell { -fx-background-color: #111f32; -fx-cell-size: 36; }
+.table-row-cell:odd { -fx-background-color: #15243a; }
+.table-row-cell:selected { -fx-background-color: #27516a; }
+.table-cell { -fx-text-fill: #d4e2f3; -fx-border-color: transparent; -fx-padding: 9; }
+.split-pane { -fx-background-color: transparent; -fx-padding: 0; }
+.split-pane-divider { -fx-background-color: #27394d; -fx-padding: 2; }
+.muted, .footnote { -fx-text-fill: #9aadc4; -fx-font-size: 11px; }

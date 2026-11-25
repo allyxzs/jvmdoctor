@@ -1,0 +1,13 @@
+/target/
+/reports/
+/recordings/
+*.jfr
+*.hprof
+*.log
+*.part
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+.DS_Store
