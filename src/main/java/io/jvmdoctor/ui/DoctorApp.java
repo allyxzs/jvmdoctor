@@ -97,7 +97,7 @@ public final class DoctorApp extends Application {
     }
     private Node sidebar() {
         VBox side = new VBox(12); side.getStyleClass().add("sidebar"); side.setPrefWidth(190); side.setPadding(new Insets(32, 22, 24, 22));
-        Label logo = label("JVM\nDoctor", "logo"); Label version = label("DIAGNOSTICS  /  0.1", "eyebrow");
+        Label logo = label("JVM\nDoctor", "logo"); Label version = label("DIAGNOSTICS  /  " + Version.CURRENT, "eyebrow");
         Region gap = new Region(); gap.setPrefHeight(34);
         Label active = label("●  Runtime studio", "nav-active");
         Label tech = label("JMX\n\nFlight Recorder\n\nJavaFX", "sidebar-tech");

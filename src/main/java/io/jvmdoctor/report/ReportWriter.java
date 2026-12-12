@@ -20,9 +20,14 @@ public final class ReportWriter {
         StringBuilder html = new StringBuilder("<!doctype html><html lang='pt-BR'><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>JVMDoctor | Relatório</title><style>body{background:#0c1422;color:#dce6f5;font:16px system-ui;max-width:1100px;margin:48px auto;padding:24px}h1{font-size:42px}h2{color:#55dfc0;margin-top:36px}small{color:#a3b4cb}.card{background:#152238;padding:24px;border:1px solid #2b3b52;border-radius:12px;margin:12px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #304157;padding:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#55dfc0}.pill{color:#55dfc0}svg{width:100%;height:180px}</style><header><span class='pill'>JVMDoctor / PERFORMANCE REPORT</span><h1>Diagnóstico da JVM</h1><p>");
         html.append(escape(target)).append("</p><small>").append(escape(last.time().toString()))
                 .append(" • ").append(history.size()).append(" amostras retidas • horários UTC</small></header>");
-        html.append("<div class='card'><table><tr><th>Heap usado</th><th>Heap máximo</th><th>Threads</th><th>Deadlocks (threads)</th></tr><tr><td>")
+        double lastGcCost = history.size() > 1 ? Diagnostics.gcCost(history.get(history.size() - 2), last) : -1;
+        long sessionSeconds = Math.max(0, (last.nanoTime() - history.getFirst().nanoTime()) / 1_000_000_000L);
+        html.append("<div class='card'><table><tr><th>Heap usado</th><th>Heap máximo</th><th>Threads</th><th>Deadlocks (threads)</th><th>CPU do processo</th><th>Custo de GC (último intervalo)</th><th>Sessão</th></tr><tr><td>")
                 .append(mib(last.heapUsed())).append(" MiB</td><td>").append(last.heapMax() > 0 ? mib(last.heapMax()) + " MiB" : "N/D")
-                .append("</td><td>").append(last.threadCount()).append("</td><td>").append(last.deadlockedIds().size()).append("</td></tr></table></div>");
+                .append("</td><td>").append(last.threadCount()).append("</td><td>").append(last.deadlockedIds().size())
+                .append("</td><td>").append(last.processCpu() < 0 ? "N/D" : String.format(Locale.ROOT, "%.1f%%", last.processCpu() * 100))
+                .append("</td><td>").append(lastGcCost < 0 ? "N/D" : String.format(Locale.ROOT, "%.1f%%", lastGcCost))
+                .append("</td><td>").append(sessionSeconds).append(" s</td></tr></table></div>");
         html.append("<h2>Heap ao longo da sessão</h2><div class='card'><small>Escala vertical: 0 até ")
                 .append(mib(history.stream().mapToLong(Snapshot::heapUsed).max().orElse(1))).append(" MiB. Eixo horizontal: amostras, em ordem de coleta.</small><svg viewBox='0 0 1000 180' role='img' aria-label='Histórico de heap usado'><polyline fill='none' stroke='#55dfc0' stroke-width='3' points='");
         long max = Math.max(1, history.stream().mapToLong(Snapshot::heapUsed).max().orElse(1));
@@ -38,7 +43,7 @@ public final class ReportWriter {
                 .append(t.cpuPercent() < 0 ? "N/D" : String.format(Locale.ROOT, "%.2f", t.cpuPercent())).append("</td></tr>");
         html.append("</table><h2>Notas e limites</h2><ul>");
         for (String note : last.notes()) html.append("<li>").append(escape(note)).append("</li>");
-        html.append("<li>Suspeita de vazamento é heurística; requer confirmação por análise de retenção.</li><li>Índice de GC agregado não é duração de pausas stop-the-world.</li><li>Achados refletem a última amostra; consulte samples.csv para o histórico de métricas e deadlocks.</li></ul><p><a href='samples.csv'>Métricas CSV</a> · <a href='threads.txt'>Thread dump</a></p><footer><small>JVMDoctor 0.1.0 • Relatório local, sem telemetria.</small></footer></html>");
+        html.append("<li>Suspeita de vazamento é heurística; requer confirmação por análise de retenção.</li><li>Índice de GC agregado não é duração de pausas stop-the-world.</li><li>Achados refletem a última amostra; consulte samples.csv para o histórico de métricas e deadlocks.</li></ul><p><a href='samples.csv'>Métricas CSV</a> · <a href='threads.txt'>Thread dump</a></p><footer><small>JVMDoctor ").append(Version.CURRENT).append(" • Relatório local, sem telemetria.</small></footer></html>");
         Files.writeString(dir.resolve("report.html"), html, StandardCharsets.UTF_8);
         StringBuilder csv = new StringBuilder("timestamp_utc,heap_used_bytes,heap_committed_bytes,heap_max_bytes,nonheap_used_bytes,gc_count,gc_time_ms,gc_cost_percent,process_cpu_ratio,threads,deadlocked_threads\n");
         Snapshot prev = null;

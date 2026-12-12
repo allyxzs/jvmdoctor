@@ -7,6 +7,9 @@
 Diagnóstico local de memória, garbage collection e concorrência.<br>
 De uma anomalia no gráfico até as threads, os locks e o perfil de execução.
 
+![Versão 0.2.0](https://img.shields.io/badge/Vers%C3%A3o-0.2.0-55dfc0?style=flat-square)
+![CI](https://github.com/allyxzs/jvmdoctor/actions/workflows/ci.yml/badge.svg)
+![Testes 27](https://img.shields.io/badge/Testes-27_passando-55dfc0?style=flat-square)
 ![Java 21](https://img.shields.io/badge/Java-21-ecb56b?style=flat-square)
 ![JavaFX](https://img.shields.io/badge/UI-JavaFX_21-83a0f4?style=flat-square)
 ![JMX + JFR](https://img.shields.io/badge/Engine-JMX_%2B_JFR-55dfc0?style=flat-square)
@@ -20,11 +23,32 @@ De uma anomalia no gráfico até as threads, os locks e o perfil de execução.
 
 </div>
 
+## Novidades da 0.2.0
+
+- **Contenção de locks AQS visível:** threads aguardando `ReentrantLock` (estado `WAITING` com proprietário) agora contam para o alerta de contenção — antes, só monitores `BLOCKED` eram vistos e um gargalo de lock passava despercebido.
+- **Deadlock com nomes:** a evidência lista as threads envolvidas pelo nome e ID, não só IDs.
+- **Análise JFR mais profunda:** tempo de espera acumulado/máximo de `JavaMonitorEnter`, espera em `ThreadPark` (locks AQS) e alocação amostrada por classe (`byte[]`, não `[B`).
+- **CLI que avisa na hora:** alertas novos impressos durante o `monitor`; `record` recusa arquivo existente antes de gravar (sem desperdiçar a janela de captura); credenciais JMX pela metade (`JVMDOCTOR_JMX_USER` sem senha, ou vice-versa) geram erro claro em vez de serem ignoradas em silêncio; saída sempre em UTF-8, sem `?` no lugar dos acentos em locale POSIX/C.
+- **Relatório com contexto:** CPU do processo, custo de GC do último intervalo e duração da sessão no resumo.
+- Testes: 18 → **27**, incluindo gravação JFR real com contenção de monitor e de lock, alocação e GC.
+
+![CLI do JVMDoctor em sessão real](assets/print-cli.png)
+
+*Sessão real da CLI: ajuda, listagem de JVMs e monitoramento com relatório.*
+
+![Análise JFR com contenção e alocação](assets/print-jfr.png)
+
+*Análise de uma gravação real com contenção provocada: espera de monitores e de locks, alocação por classe e métodos amostrados.*
+
+![Relatório HTML gerado](assets/print-report.png)
+
+*Relatório HTML offline gerado pela sessão acima, com o novo resumo.*
+
 ## Por que JVMDoctor?
 
 Heap subindo, threads paradas e pausas de GC podem ter causas bem diferentes. O JVMDoctor reúne sinais de uma JVM em um painel e explica **qual evidência gerou cada recomendação**. O objetivo é orientar a investigação sem transformar uma oscilação de memória em um diagnóstico definitivo.
 
-A versão **0.1.0** é um MVP para uso local e investigações pontuais. Inclui conexão por PID, conexão a um endpoint JMX existente, interface desktop e CLI sem dependências externas de runtime além do JDK.
+A versão **0.2.0** é um MVP para uso local e investigações pontuais. Inclui conexão por PID, conexão a um endpoint JMX existente, interface desktop e CLI sem dependências externas de runtime além do JDK.
 
 ## Recursos
 
@@ -36,7 +60,7 @@ A versão **0.1.0** é um MVP para uso local e investigações pontuais. Inclui 
 | **Threads** | Estados, CPU entre amostras quando habilitada, locks aguardados, proprietários e stacks de até 32 frames. |
 | **Deadlocks** | Detecção por `ThreadMXBean`, incluindo sincronizadores quando a JVM os suporta; threads envolvidas destacadas. |
 | **Flight Recorder** | Iniciar perfil no alvo, parar, transferir `.jfr` localmente e analisar arquivos existentes. |
-| **Análise JFR** | Pausas de GC (total, máxima e p95), eventos de contenção e métodos mais amostrados. |
+| **Análise JFR** | Pausas de GC (total, máxima e p95), contenção de monitores e de locks AQS com tempo de espera, alocação amostrada por classe e métodos mais amostrados. |
 | **Relatórios** | HTML independente com gráfico e recomendações, CSV de métricas e thread dump em texto. |
 | **CLI** | Listar JVMs, monitorar, gravar JFR e analisar arquivos sem ambiente gráfico. |
 
@@ -66,6 +90,10 @@ O alvo `self` monitora a própria JVM do JVMDoctor. É útil para testar a inter
 > A conexão por PID exige, normalmente, o mesmo usuário do sistema operacional e o mesmo namespace de processos. O Attach inicia o agente de gerenciamento local da JVM alvo. Processos com Attach desativado não aceitam esse modo.
 
 ## Demonstração
+
+![Demonstração da CLI e do relatório](assets/demo.gif)
+
+*CLI, análise JFR e relatório em sequência (capturas reais da 0.2.0).*
 
 O projeto inclui uma aplicação propositalmente problemática, executada em **outro processo**, com heap limitado. Nenhuma falha é injetada em aplicações externas.
 
@@ -120,14 +148,14 @@ O arquivo é transferido por JMX para o computador que está executando o JVMDoc
 O JAR gerado contém uma entrada de linha de comando. As funções abaixo usam apenas módulos do JDK:
 
 ```bash
-java -jar target/jvmdoctor-0.1.0.jar list
-java -jar target/jvmdoctor-0.1.0.jar monitor self 30 reports
-java -jar target/jvmdoctor-0.1.0.jar monitor 12345 90 reports
-java -jar target/jvmdoctor-0.1.0.jar record 12345 30 capture.jfr
-java -jar target/jvmdoctor-0.1.0.jar analyze capture.jfr
+java -jar target/jvmdoctor-0.2.0.jar list
+java -jar target/jvmdoctor-0.2.0.jar monitor self 30 reports
+java -jar target/jvmdoctor-0.2.0.jar monitor 12345 90 reports
+java -jar target/jvmdoctor-0.2.0.jar record 12345 30 capture.jfr
+java -jar target/jvmdoctor-0.2.0.jar analyze capture.jfr
 ```
 
-Substitua `12345` pelo PID real. `monitor` recebe uma quantidade de amostras (1–3600), com uma espera de 1 s entre coletas; o relatório conserva as últimas 300. `record` aceita uma duração de 1 a 120 segundos. `java -jar ... --help` mostra a sintaxe.
+Substitua `12345` pelo PID real. `monitor` recebe uma quantidade de amostras (1–3600), com uma espera de 1 s entre coletas; o relatório conserva as últimas 300. `record` aceita uma duração de 1 a 120 segundos e recusa de imediato um arquivo de saída já existente, antes de gravar. Durante o `monitor`, cada alerta novo é impresso com severidade, evidência e código, não apenas contado. A saída da CLI é sempre UTF-8, mesmo em servidores e contêineres com locale POSIX/C. `java -jar ... --help` mostra a sintaxe.
 
 O comando `java -jar` abre a **CLI**. Para o desktop, use `./mvnw javafx:run`, que resolve os módulos e as bibliotecas nativas JavaFX.
 
@@ -160,7 +188,7 @@ O HTML funciona offline e não usa JavaScript. O CSV registra valores desconheci
 
 - **Heap sob pressão:** uso ≥85% do máximo, quando o máximo é conhecido.
 - **GC elevado:** custo agregado ≥10% no intervalo. Coletores podem se sobrepor, portanto o índice pode superar 100%.
-- **Contenção:** pelo menos 3 threads em `BLOCKED` na amostra.
+- **Contenção:** pelo menos 3 threads aguardando monitores (`BLOCKED`) ou locks com proprietário (`WAITING`/`TIMED_WAITING`, ex.: `ReentrantLock`) na amostra. Esperas em condições, sem proprietário, não contam.
 - **CPU elevada:** carga recente do processo ≥85% da capacidade reportada pelo sistema.
 - **Possível retenção:** ≥6 observações pós-GC distintas, ≥60 s, crescimento ≥8 MiB **e** ≥5% do heap máximo, inclinação ≥1 MiB/min, R² ≥0,70 e ≥75% dos intervalos ascendentes.
 
@@ -172,7 +200,7 @@ A heurística usa a soma das regiões de heap após a coleta mais recente dispon
 ./mvnw verify
 ```
 
-A suíte cobre cálculos por intervalo, limites e falsos positivos da heurística, escape HTML e exportação. Um teste de integração inicia **outra JVM**, conecta por Attach/JMX, detecta um deadlock real, captura e transfere um JFR, verifica eventos de GC e simula o encerramento do alvo. A CI está configurada para executar essa suíte em Linux com JDK 21. Consulte a [validação desta entrega](docs/VALIDATION.md) para os resultados e as rotas que não puderam ser exercitadas neste ambiente.
+A suíte (27 testes) cobre cálculos por intervalo, limites e falsos positivos da heurística, contenção de monitores e de locks AQS, escape HTML e exportação, erros claros da CLI, credenciais JMX pela metade e análise de uma gravação JFR real com contenção, alocação e GC. Um teste de integração inicia **outra JVM**, conecta por Attach/JMX, detecta um deadlock real, captura e transfere um JFR, verifica eventos de GC e simula o encerramento do alvo. A CI está configurada para executar essa suíte em Linux com JDK 21. Consulte a [validação desta entrega](docs/VALIDATION.md) para os resultados e as rotas que não puderam ser exercitadas neste ambiente.
 
 Estrutura:
 

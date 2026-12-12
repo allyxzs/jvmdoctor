@@ -33,13 +33,20 @@ public final class JvmConnection implements AutoCloseable {
             } finally { vm.detach(); }
             label = "JVM local • PID " + pid;
         }
-        Map<String, Object> env = new HashMap<>();
-        String user = System.getenv("JVMDOCTOR_JMX_USER"), password = System.getenv("JVMDOCTOR_JMX_PASSWORD");
-        if (target.startsWith("service:jmx:") && user != null && password != null)
-            env.put(JMXConnector.CREDENTIALS, new String[]{user, password});
+        Map<String, Object> env = jmxEnvironment(target.startsWith("service:jmx:"),
+                System.getenv("JVMDOCTOR_JMX_USER"), System.getenv("JVMDOCTOR_JMX_PASSWORD"));
         JMXConnector connector = JMXConnectorFactory.connect(new JMXServiceURL(address), env);
         try { return new JvmConnection(connector.getMBeanServerConnection(), connector, label); }
         catch (Exception e) { connector.close(); throw e; }
+    }
+    /** Credentials are remote-only; a half-configured pair is an error, never silently ignored. */
+    static Map<String, Object> jmxEnvironment(boolean remote, String user, String password) {
+        Map<String, Object> env = new HashMap<>();
+        if (!remote) return env;
+        if ((user == null) != (password == null))
+            throw new IllegalStateException("Defina JVMDOCTOR_JMX_USER e JVMDOCTOR_JMX_PASSWORD juntos, ou nenhum dos dois.");
+        if (user != null) env.put(JMXConnector.CREDENTIALS, new String[]{user, password});
+        return env;
     }
     public MBeanServerConnection server() { return server; }
     public String label() { return label; }

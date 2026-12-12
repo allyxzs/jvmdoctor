@@ -1,6 +1,16 @@
-# Validação da versão 0.1.0
+# Validação
 
-Data: 25/11/2026.
+## Versão 0.2.0 — 12/12/2026
+
+Ambiente: Linux x86_64, OpenJDK 21.0.13.1, JavaFX 21.0.5. O ambiente de execução não permite downloads do Maven Central nem sockets TCP a partir da JVM, então a compilação foi feita com `javac` usando os JARs oficiais do JavaFX/JUnit baixados separadamente, e os testes rodaram pelo JUnit Platform Console. O `./mvnw verify` completo roda na CI (GitHub Actions, JDK 21).
+
+- **23 testes executados localmente, 0 falhas** (diagnóstico, relatórios, CLI, credenciais e análise JFR real), mais 3 dos 4 testes de integração JMX (própria JVM, alvo inválido, JFR inválido).
+- O teste de integração que conecta em outra JVM (Attach + RMI em loopback) **não pôde rodar neste ambiente** por restrição de sockets TCP da JVM; ele continua na suíte e roda na CI. Total da suíte: **27 testes**.
+- CLI exercitada de verdade: `--help`, `list`, `monitor self` com relatório, `record self` e `analyze` de uma gravação real com contenção de monitor (espera acumulada de 3,2 s), contenção de `ReentrantLock` via `ThreadPark` (2,1 s), alocação amostrada por classe e pausas de GC.
+- Bugs medidos e corrigidos nesta versão: contenção de locks AQS invisível ao alerta, `record` desperdiçando a janela de gravação antes de recusar arquivo existente (4,2 s → 0,09 s até o erro), credenciais JMX pela metade ignoradas em silêncio e acentos virando `?` em locale POSIX/C.
+- Capturas em `assets/` são de sessões reais da CLI e do relatório gerado; as telas do painel em `docs/images/` são da 0.1.0 e não foram refeitas (sem display neste ambiente).
+
+## Versão 0.1.0 — 25/11/2026
 
 ## Ambiente e resultado
 

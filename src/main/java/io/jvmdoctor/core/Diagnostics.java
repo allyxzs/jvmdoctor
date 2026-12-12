@@ -20,19 +20,31 @@ public final class Diagnostics {
             }
         });
         List<Finding> result = new ArrayList<>();
-        if (!s.deadlockedIds().isEmpty()) result.add(new Finding("CRÍTICO", "DEADLOCK", "Deadlock confirmado",
-                "Threads envolvidas: " + new TreeSet<>(s.deadlockedIds()),
-                "Revise a ordem de aquisição dos locks e as stacks na aba Threads. Considere tryLock com timeout quando adequado."));
+        if (!s.deadlockedIds().isEmpty()) {
+            var names = s.threads().stream().filter(t -> s.deadlockedIds().contains(t.id()))
+                    .map(t -> t.name() + " (#" + t.id() + ")").sorted().toList();
+            String involved = names.isEmpty() ? new TreeSet<>(s.deadlockedIds()).toString() : String.join(", ", names);
+            result.add(new Finding("CRÍTICO", "DEADLOCK", "Deadlock confirmado",
+                    "Threads envolvidas: " + involved,
+                    "Revise a ordem de aquisição dos locks e as stacks na aba Threads. Considere tryLock com timeout quando adequado."));
+        }
         if (s.heapRatio() >= .85) result.add(new Finding("ATENÇÃO", "HEAP", "Heap sob pressão",
                 String.format(Locale.ROOT, "Uso de %.1f%% do limite máximo.", s.heapRatio() * 100),
                 "Correlacione retenção, taxa de alocação e pausas antes de alterar -Xmx. Verifique limites do contêiner."));
         if (gcCost >= 10) result.add(new Finding("ATENÇÃO", "GC", "Custo agregado de GC elevado",
                 String.format(Locale.ROOT, "Soma do tempo dos coletores / intervalo: %.1f%%.", gcCost),
                 "Inspecione pausas no JFR e os pontos de alocação. Este índice pode sobrepor coletores; não equivale a tempo stop-the-world."));
+        // BLOCKED covers monitors only; threads parked on an owned AQS lock
+        // (ReentrantLock etc.) show as WAITING/TIMED_WAITING with a lock owner.
+        // Condition waits have no owner and are not contention.
         long blocked = s.threads().stream().filter(t -> t.state().equals("BLOCKED")).count();
-        if (blocked >= 3) result.add(new Finding("ATENÇÃO", "CONTENTION", "Threads bloqueadas",
-                blocked + " threads aguardam monitores nesta amostra.",
-                "Compare o proprietário dos locks e eventos JavaMonitorEnter no JFR; reduza trabalho dentro de synchronized."));
+        long lockWaiting = s.threads().stream().filter(t ->
+                (t.state().equals("WAITING") || t.state().equals("TIMED_WAITING"))
+                        && !"—".equals(t.owner())).count();
+        if (blocked + lockWaiting >= 3) result.add(new Finding("ATENÇÃO", "CONTENTION", "Threads bloqueadas",
+                blocked + " thread(s) aguardam monitores e " + lockWaiting
+                        + " aguardam locks com proprietário nesta amostra.",
+                "Compare o proprietário dos locks e eventos JavaMonitorEnter no JFR; reduza trabalho dentro de synchronized e de seções com lock."));
         if (s.processCpu() >= .85) result.add(new Finding("ATENÇÃO", "CPU", "CPU do processo elevada",
                 String.format(Locale.ROOT, "Carga recente do processo: %.1f%%.", s.processCpu() * 100),
                 "Grave um perfil JFR e investigue os métodos mais amostrados antes de otimizar."));
